@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>alpha-project</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <!-- <script type="module" src="/script1.jsx"></script> -->
+
+
+
+<!-- 
+     <script>
+      //----------------------Alpha-------------------------
+// Simple cart functionality
+document.addEventListener('DOMContentLoaded', function() {
+  // Add to cart buttons
+  const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+  const cartCount = document.querySelector('.cart-count');
+  
+  addToCartButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      let currentCount = parseInt(cartCount.textContent);
+      cartCount.textContent = currentCount + 1;
+      
+      // Visual feedback
+      this.innerHTML = '<i class="fas fa-check"></i> Added';
+      this.style.backgroundColor = '#28a745';
+      
+      setTimeout(() => {
+          this.innerHTML = '<i class="fas fa-cart-plus"></i> Add';
+          this.style.backgroundColor = '';
+      }, 1500);
+    });
+  });
+  
+  // Product action buttons
+  const productActions = document.querySelectorAll('.product-action');
+  productActions.forEach(button => {
+    button.addEventListener('click', function() {
+      const icon = this.querySelector('i');
+      
+      // Toggle wishlist heart icon
+      if (icon.classList.contains('fa-heart')) {
+        if (icon.classList.contains('far')) {
+          icon.classList.remove('far');
+          icon.classList.add('fas');
+          this.style.color = '#dc3545';
+        } else {
+          icon.classList.remove('fas');
+          icon.classList.add('far');
+          this.style.color = '';
+        }
+      }
+    });
+  });
+});
+
+//------------------------Account---------------------------
+// Account Page Functionality
+document.addEventListener('DOMContentLoaded', function() {
+  // Simple greeting based on time of day
+  const hour = new Date().getHours();
+  const greeting = document.querySelector('.welcome-text h2');
+    
+  if (hour < 12) {
+    greeting.textContent = 'Good morning, John Smith!';
+  } else if (hour < 18) {
+    greeting.textContent = 'Good afternoon, John Smith!';
+  } else {
+    greeting.textContent = 'Good evening, John Smith!';
+  }
+  
+  // Update last login time
+  const now = new Date();
+  const options = { hour: 'numeric', minute: 'numeric', hour12: true };
+  const timeString = now.toLocaleTimeString('en-US', options);
+  document.querySelector('.detail-item:nth-child(3) .detail-value').textContent = `Today, ${timeString}`;
+});
+
+//--------------------------Cart-------------------------
+// Cart Page Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize cart data
+    const cartItems = {
+      'item1': { price: 79.99, quantity: 1 },
+      'item2': { price: 49.99, quantity: 2 },
+      'item3': { price: 69.99, quantity: 1 }
+    };
+    
+    // Update quantity function
+    window.updateQuantity = function(itemId, change) {
+      const quantityInput = document.getElementById(`qty-${itemId}`);
+      let currentQuantity = parseInt(quantityInput.value);
+        
+      if (change === 1) {
+        // Increase quantity
+        currentQuantity++;
+        quantityInput.value = currentQuantity;
+          cartItems[itemId].quantity = currentQuantity;
+      } else if (change === -1 && currentQuantity > 1) {
+        // Decrease quantity (but not below 1)
+        currentQuantity--;
+        quantityInput.value = currentQuantity;
+        cartItems[itemId].quantity = currentQuantity;
+      }
+        
+      // Update item total
+      const itemTotal = (cartItems[itemId].price * currentQuantity).toFixed(2);
+      document.querySelector(`#${itemId} .item-total`).textContent = `$${itemTotal}`;
+      
+      // Update cart totals
+      updateCartTotals();
+      updateCartCount();
+    };
+    
+    // Remove item function
+    window.removeItem = function(itemId) {
+      const itemElement = document.getElementById(itemId);
+      itemElement.style.opacity = '0.5';
+      itemElement.style.transform = 'translateX(-20px)';
+        
+      setTimeout(() => {
+        itemElement.remove();
+        delete cartItems[itemId];
+        
+        // Update cart totals
+        updateCartTotals();
+        updateCartCount();
+        
+        // Check if cart is empty
+        if (Object.keys(cartItems).length === 0) {
+          document.getElementById('cartWithItems').style.display = 'none';
+          document.getElementById('cartEmpty').style.display = 'block';
+        }
+      }, 300);
+    };
+    
+    // Apply promo code function
+    window.applyPromoCode = function() {
+      const promoCode = document.getElementById('promoCode').value.toUpperCase();
+      const promoMessage = document.getElementById('promoMessage');
+        
+        // Simple promo code validation
+        if (promoCode === 'ALPHA10') {
+          promoMessage.textContent = 'Promo code applied! 10% discount added.';
+          promoMessage.style.color = 'var(--accent)';
+            
+          // Apply 10% discount
+          const currentTotal = parseFloat(document.getElementById('orderTotal').textContent.replace('$', ''));
+          const discount = currentTotal * 0.1;
+          const newTotal = (currentTotal - discount).toFixed(2);
+            
+          // Add discount row
+          if (!document.getElementById('discountRow')) {
+            const summaryRows = document.querySelector('.cart-summary');
+            const discountRow = document.createElement('div');
+            discountRow.className = 'summary-row';
+            discountRow.id = 'discountRow';
+            discountRow.innerHTML = `
+              <span>Discount (ALPHA10)</span>
+              <span>-$${discount.toFixed(2)}</span>
+            `;
+              
+            // Insert before total row
+            const totalRow = document.querySelector('.summary-total');
+            totalRow.parentNode.insertBefore(discountRow, totalRow);
+          }
+          
+          document.getElementById('orderTotal').textContent = `$${newTotal}`;
+            
+        } else if (promoCode === '') {
+          promoMessage.textContent = 'Please enter a promo code.';
+          promoMessage.style.color = '#dc3545';
+        } else {
+          promoMessage.textContent = 'Invalid promo code.';
+          promoMessage.style.color = '#dc3545';
+        }
+    };
+    
+    // Update cart totals
+    function updateCartTotals() {
+      let subtotal = 0;
+      let itemCount = 0;
+      
+      // Calculate subtotal and total items
+      for (const itemId in cartItems) {
+        const item = cartItems[itemId];
+        subtotal += item.price * item.quantity;
+        itemCount += item.quantity;
+      }
+      
+      const shipping = subtotal > 50 ? 0 : 9.99;
+      const tax = subtotal * 0.08;
+      const total = subtotal + shipping + tax;
+      
+      // Update display
+      document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById('shipping').textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
+      document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+      document.getElementById('orderTotal').textContent = `$${total.toFixed(2)}`;
+    }
+    
+    // Update cart count in header
+    function updateCartCount() {
+      let totalItems = 0;
+      for (const itemId in cartItems) {
+        totalItems += cartItems[itemId].quantity;
+      }
+      document.getElementById('cartCount').textContent = totalItems;
+    }
+    
+    // Initialize cart totals
+    updateCartTotals();
+});
+
+//----------------------Checkout------------------------
+
+        // Checkout Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Shipping method selection
+            window.selectShipping = function(method) {
+                const shippingMethods = document.querySelectorAll('.payment-method');
+                shippingMethods.forEach(m => {
+                    m.classList.remove('selected');
+                    const radio = m.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = false;
+                });
+                
+                event.currentTarget.classList.add('selected');
+                const radio = event.currentTarget.querySelector('input[type="radio"]');
+                radio.checked = true;
+                
+                // Update shipping cost
+                let shippingCost = 9.99;
+                if (method === 'express') shippingCost = 19.99;
+                if (method === 'overnight') shippingCost = 29.99;
+                
+                document.getElementById('shippingCost').textContent = `$${shippingCost.toFixed(2)}`;
+                
+                // Update total
+                const subtotal = 249.96;
+                const tax = 20.00;
+                const total = subtotal + shippingCost + tax;
+                document.getElementById('orderTotal').textContent = `$${total.toFixed(2)}`;
+            };
+            
+            // Payment method selection
+            window.selectPayment = function(method) {
+                const paymentMethods = document.querySelectorAll('.payment-methods .payment-method');
+                paymentMethods.forEach(m => {
+                    m.classList.remove('selected');
+                    const radio = m.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = false;
+                });
+                
+                event.currentTarget.classList.add('selected');
+                const radio = event.currentTarget.querySelector('input[type="radio"]');
+                radio.checked = true;
+            };
+            
+            // Form submission
+            document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validate form
+                const requiredFields = this.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.style.borderColor = '#dc3545';
+                    } else {
+                        field.style.borderColor = '';
+                    }
+                });
+                
+                if (isValid) {
+                    // Store shipping info in localStorage for payment page
+                    const shippingInfo = {
+                        firstName: document.getElementById('firstName').value,
+                        lastName: document.getElementById('lastName').value,
+                        email: document.getElementById('email').value,
+                        phone: document.getElementById('phone').value,
+                        address: document.getElementById('address').value,
+                        city: document.getElementById('city').value,
+                        state: document.getElementById('state').value,
+                        zipCode: document.getElementById('zipCode').value,
+                        country: document.getElementById('country').value,
+                        shippingMethod: document.querySelector('input[name="shipping"]:checked').value,
+                        paymentMethod: document.querySelector('input[name="payment"]:checked').value
+                    };
+                    
+                    localStorage.setItem('shippingInfo', JSON.stringify(shippingInfo));
+                    
+                    // Redirect to payment page
+                    window.location.href = 'payment.html';
+                } else {
+                    alert('Please fill in all required fields.');
+                }
+            });
+        });
+
+//-------------------Feedback-----------------------
+        // Feedback Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Star rating functionality
+            const stars = document.querySelectorAll('.star');
+            const ratingInput = document.getElementById('rating');
+            const ratingText = document.getElementById('ratingText');
+            
+            const ratingTexts = [
+                "Click to rate",
+                "Poor",
+                "Fair",
+                "Good",
+                "Very Good",
+                "Excellent"
+            ];
+            
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const value = parseInt(this.getAttribute('data-value'));
+                    ratingInput.value = value;
+                    
+                    // Update star display
+                    stars.forEach((s, index) => {
+                        if (index < value) {
+                            s.innerHTML = '<i class="fas fa-star"></i>';
+                            s.classList.add('active');
+                        } else {
+                            s.innerHTML = '<i class="far fa-star"></i>';
+                            s.classList.remove('active');
+                        }
+                    });
+                    
+                    // Update rating text
+                    ratingText.textContent = ratingTexts[value];
+                });
+                
+                star.addEventListener('mouseover', function() {
+                    const value = parseInt(this.getAttribute('data-value'));
+                    
+                    stars.forEach((s, index) => {
+                        if (index < value) {
+                            s.innerHTML = '<i class="fas fa-star"></i>';
+                        } else {
+                            s.innerHTML = '<i class="far fa-star"></i>';
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseout', function() {
+                    const currentRating = parseInt(ratingInput.value);
+                    
+                    stars.forEach((s, index) => {
+                        if (index < currentRating) {
+                            s.innerHTML = '<i class="fas fa-star"></i>';
+                        } else {
+                            s.innerHTML = '<i class="far fa-star"></i>';
+                        }
+                    });
+                });
+            });
+            
+            // Form submission
+            document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validate form
+                const rating = parseInt(ratingInput.value);
+                if (rating === 0) {
+                    alert('Please provide a rating by clicking on the stars.');
+                    return;
+                }
+                
+                // Show thank you message
+                document.getElementById('feedbackFormContainer').style.display = 'none';
+                document.getElementById('thankYouMessage').style.display = 'block';
+                
+                // In a real application, you would submit the form data to a server here
+                console.log('Feedback submitted:', {
+                    orderNumber: document.getElementById('orderNumber').value,
+                    product: document.getElementById('product').value,
+                    rating: rating,
+                    reviewTitle: document.getElementById('reviewTitle').value,
+                    reviewText: document.getElementById('reviewText').value,
+                    username: document.getElementById('username').value,
+                    recommend: document.getElementById('recommend').checked
+                });
+            });
+            
+            // Mark helpful functionality
+            window.markHelpful = function(button) {
+                const helpfulCount = button.nextElementSibling;
+                let count = parseInt(helpfulCount.textContent.match(/\d+/)[0]);
+                
+                if (button.classList.contains('active')) {
+                    button.classList.remove('active');
+                    button.innerHTML = '<i class="far fa-thumbs-up"></i> Helpful';
+                    count--;
+                } else {
+                    button.classList.add('active');
+                    button.innerHTML = '<i class="fas fa-thumbs-up"></i> Helpful';
+                    count++;
+                }
+                
+                helpfulCount.textContent = `${count} people found this helpful`;
+            };
+        });
+
+//--------------------Order-Confirm---------------------
+        // Order Confirmation Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if order was completed
+            const orderCompleted = localStorage.getItem('orderCompleted');
+            const orderNumber = localStorage.getItem('orderNumber');
+            const shippingInfo = JSON.parse(localStorage.getItem('shippingInfo') || '{}');
+            const paymentInfo = JSON.parse(localStorage.getItem('paymentInfo') || '{}');
+            
+            if (orderCompleted === 'true' && orderNumber) {
+                // Display order number
+                document.getElementById('orderNumberDisplay').textContent = `Order #${orderNumber}`;
+                
+                // Display current date
+                const now = new Date();
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('orderDate').textContent = now.toLocaleDateString('en-US', options);
+                
+                // Display estimated delivery (5-7 days from now)
+                const deliveryDate = new Date(now);
+                deliveryDate.setDate(deliveryDate.getDate() + 5);
+                const deliveryDateEnd = new Date(now);
+                deliveryDateEnd.setDate(deliveryDateEnd.getDate() + 7);
+                
+                const deliveryOptions = { month: 'long', day: 'numeric' };
+                const deliveryStart = deliveryDate.toLocaleDateString('en-US', deliveryOptions);
+                const deliveryEnd = deliveryDateEnd.toLocaleDateString('en-US', deliveryOptions);
+                
+                document.getElementById('estimatedDelivery').textContent = `${deliveryStart} - ${deliveryEnd}, ${deliveryDate.getFullYear()}`;
+                
+                // Display customer info
+                if (shippingInfo.firstName) {
+                    document.getElementById('customerName').textContent = `${shippingInfo.firstName} ${shippingInfo.lastName}`;
+                    document.getElementById('customerEmail').textContent = shippingInfo.email || 'john.smith@example.com';
+                    document.getElementById('customerPhone').textContent = shippingInfo.phone || '(555) 123-4567';
+                    document.getElementById('customerAddress').textContent = `${shippingInfo.address || '123 Main Street'}, ${shippingInfo.city || 'New York'}, ${shippingInfo.state || 'NY'} ${shippingInfo.zipCode || '10001'}`;
+                    
+                    // Display shipping method
+                    let shippingMethod = 'Standard Shipping';
+                    if (shippingInfo.shippingMethod === 'express') shippingMethod = 'Express Shipping';
+                    if (shippingInfo.shippingMethod === 'overnight') shippingMethod = 'Overnight Shipping';
+                    document.getElementById('shippingMethod').textContent = shippingMethod;
+                }
+                
+                // Display payment info
+                if (paymentInfo.cardLastFour) {
+                    document.getElementById('paymentMethod').textContent = `Credit Card ending in ${paymentInfo.cardLastFour}`;
+                }
+                
+                // Generate tracking number
+                const trackingNumber = 'TRK-' + Math.floor(100000000 + Math.random() * 900000000);
+                document.getElementById('trackingNumber').textContent = trackingNumber;
+                
+                // Clear order data from localStorage
+                localStorage.removeItem('orderCompleted');
+                localStorage.removeItem('shippingInfo');
+                localStorage.removeItem('paymentInfo');
+            } else {
+                // If no order data, redirect to home
+                // window.location.href = 'alpha.html';
+            }
+        });
+
+//------------------Order-history---------------------
+        // Order History Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filter orders
+            window.filterOrders = function(status) {
+                const filterBtns = document.querySelectorAll('.filter-btn');
+                filterBtns.forEach(btn => btn.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+                
+                const orders = document.querySelectorAll('.order-card');
+                
+                if (status === 'all') {
+                    orders.forEach(order => {
+                        order.style.display = 'block';
+                    });
+                } else {
+                    orders.forEach(order => {
+                        if (order.getAttribute('data-status') === status) {
+                            order.style.display = 'block';
+                        } else {
+                            order.style.display = 'none';
+                        }
+                    });
+                }
+            };
+            
+            // Reorder function
+            window.reorder = function(orderId) {
+                alert(`Items from order ${orderId} have been added to your cart.`);
+                // In a real application, this would add the items to the cart
+            };
+            
+            // Cancel order function
+            window.cancelOrder = function(orderId) {
+                if (confirm(`Are you sure you want to cancel order ${orderId}?`)) {
+                    alert(`Order ${orderId} has been cancelled. A refund will be processed within 5-7 business days.`);
+                    // In a real application, this would cancel the order
+                }
+            };
+        });
+
+//--------------------payment-----------------------
+        // Payment Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load shipping info from localStorage
+            const shippingInfo = JSON.parse(localStorage.getItem('shippingInfo') || '{}');
+            
+            if (shippingInfo.firstName) {
+                document.getElementById('shippingName').textContent = `${shippingInfo.firstName} ${shippingInfo.lastName}`;
+                document.getElementById('shippingAddress').textContent = shippingInfo.address;
+                document.getElementById('shippingCityState').textContent = `${shippingInfo.city}, ${shippingInfo.state} ${shippingInfo.zipCode}`;
+                document.getElementById('shippingCountry').textContent = shippingInfo.country === 'US' ? 'United States' : shippingInfo.country;
+                
+                // Pre-fill card name
+                document.getElementById('cardName').value = `${shippingInfo.firstName} ${shippingInfo.lastName}`;
+            }
+            
+            // Toggle billing address fields
+            document.getElementById('sameAsShipping').addEventListener('change', function() {
+                const billingFields = document.getElementById('billingAddressFields');
+                if (this.checked) {
+                    billingFields.style.display = 'none';
+                } else {
+                    billingFields.style.display = 'block';
+                }
+            });
+            
+            // Card icon selection
+            const cardIcons = document.querySelectorAll('.card-icon');
+            cardIcons.forEach(icon => {
+                icon.addEventListener('click', function() {
+                    cardIcons.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Form validation and submission
+            document.getElementById('paymentForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validate card number
+                const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+                if (!/^\d{16}$/.test(cardNumber)) {
+                    alert('Please enter a valid 16-digit card number.');
+                    return;
+                }
+                
+                // Validate expiry date
+                const expiryDate = document.getElementById('expiryDate').value;
+                if (!/^\d{2}\/\d{2}$/.test(expiryDate)) {
+                    alert('Please enter expiry date in MM/YY format.');
+                    return;
+                }
+                
+                // Validate CVV
+                const cvv = document.getElementById('cvv').value;
+                if (!/^\d{3,4}$/.test(cvv)) {
+                    alert('Please enter a valid CVV (3 or 4 digits).');
+                    return;
+                }
+                
+                // Store payment info in localStorage
+                const paymentInfo = {
+                    cardLastFour: cardNumber.slice(-4),
+                    expiryDate: expiryDate,
+                    cardName: document.getElementById('cardName').value
+                };
+                
+                localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
+                localStorage.setItem('orderCompleted', 'true');
+                
+                // Generate order number
+                const orderNumber = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+                localStorage.setItem('orderNumber', orderNumber);
+                
+                // Redirect to confirmation page
+                window.location.href = 'order-confirmation.html';
+            });
+        });
+
+//------------------product-detail-------------------
+        // Product Detail Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Change product image when thumbnail is clicked
+            window.changeImage = function(imageSrc) {
+                document.getElementById('mainImage').src = imageSrc;
+                
+                // Update active thumbnail
+                const thumbnails = document.querySelectorAll('.thumbnail');
+                thumbnails.forEach(thumb => {
+                    thumb.classList.remove('active');
+                });
+                event.currentTarget.classList.add('active');
+            };
+            
+            // Quantity selector
+            const quantityInput = document.getElementById('quantity');
+            const decreaseBtn = document.getElementById('decreaseQty');
+            const increaseBtn = document.getElementById('increaseQty');
+            
+            decreaseBtn.addEventListener('click', function() {
+                let currentValue = parseInt(quantityInput.value);
+                if (currentValue > 1) {
+                    quantityInput.value = currentValue - 1;
+                }
+            });
+            
+            increaseBtn.addEventListener('click', function() {
+                let currentValue = parseInt(quantityInput.value);
+                quantityInput.value = currentValue + 1;
+            });
+            
+            // Add to cart button
+            const addToCartBtn = document.getElementById('addToCartBtn');
+            const cartCount = document.querySelector('.cart-count');
+            
+            addToCartBtn.addEventListener('click', function() {
+                let currentCount = parseInt(cartCount.textContent);
+                const quantity = parseInt(quantityInput.value);
+                cartCount.textContent = currentCount + quantity;
+                
+                // Visual feedback
+                this.innerHTML = '<i class="fas fa-check"></i> Added to Cart';
+                this.style.backgroundColor = '#28a745';
+                
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-cart-plus"></i> Add to Cart';
+                    this.style.backgroundColor = '';
+                }, 2000);
+            });
+            
+            // Add to wishlist button
+            const addToWishlistBtn = document.getElementById('addToWishlistBtn');
+            addToWishlistBtn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                
+                if (icon.classList.contains('far')) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    this.style.color = '#dc3545';
+                    this.innerHTML = '<i class="fas fa-heart"></i> Added to Wishlist';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-heart"></i> In Wishlist';
+                    }, 1500);
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    this.style.color = '';
+                    this.innerHTML = '<i class="far fa-heart"></i> Add to Wishlist';
+                }
+            });
+            
+            // Tab functionality
+            window.openTab = function(tabName) {
+                // Hide all tab contents
+                const tabContents = document.querySelectorAll('.tab-content');
+                tabContents.forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Remove active class from all tab buttons
+                const tabButtons = document.querySelectorAll('.tab-btn');
+                tabButtons.forEach(button => {
+                    button.classList.remove('active');
+                });
+                
+                // Show the selected tab content
+                document.getElementById(tabName).classList.add('active');
+                
+                // Activate the clicked tab button
+                event.currentTarget.classList.add('active');
+            };
+        });
+
+//-------------------product---------------------
+        // Simple cart functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add to cart buttons
+            const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+            const cartCount = document.querySelector('.cart-count');
+            
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    let currentCount = parseInt(cartCount.textContent);
+                    cartCount.textContent = currentCount + 1;
+                    
+                    // Visual feedback
+                    this.innerHTML = '<i class="fas fa-check"></i> Added';
+                    this.style.backgroundColor = '#28a745';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-cart-plus"></i> Add';
+                        this.style.backgroundColor = '';
+                    }, 1500);
+                });
+            });
+            
+            // Product action buttons
+            const productActions = document.querySelectorAll('.product-action');
+            productActions.forEach(button => {
+                button.addEventListener('click', function() {
+                    const icon = this.querySelector('i');
+                    
+                    // Toggle wishlist heart icon
+                    if (icon.classList.contains('fa-heart')) {
+                        if (icon.classList.contains('far')) {
+                            icon.classList.remove('far');
+                            icon.classList.add('fas');
+                            this.style.color = '#dc3545';
+                        } else {
+                            icon.classList.remove('fas');
+                            icon.classList.add('far');
+                            this.style.color = '';
+                        }
+                    }
+                });
+            });
+        });
+
+//-----------------------verification---------------------
+        // Verification Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Timer functionality
+            let timeLeft = 300; // 5 minutes in seconds
+            const timerElement = document.getElementById('timeRemaining');
+            const resendLink = document.getElementById('resendLink');
+            const verifyBtn = document.getElementById('verifyBtn');
+            
+            function updateTimer() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    setTimeout(updateTimer, 1000);
+                } else {
+                    timerElement.textContent = "00:00";
+                    resendLink.classList.remove('disabled');
+                    verifyBtn.disabled = true;
+                    verifyBtn.style.opacity = '0.5';
+                    verifyBtn.style.cursor = 'not-allowed';
+                }
+            }
+            
+            // Start the timer
+            updateTimer();
+            
+            // Resend code function
+            window.resendCode = function() {
+                if (resendLink.classList.contains('disabled')) {
+                    return;
+                }
+                
+                // Reset timer
+                timeLeft = 300;
+                updateTimer();
+                
+                // Disable resend link
+                resendLink.classList.add('disabled');
+                resendLink.textContent = 'Code sent!';
+                
+                // Re-enable verify button
+                verifyBtn.disabled = false;
+                verifyBtn.style.opacity = '1';
+                verifyBtn.style.cursor = 'pointer';
+                
+                // Show success message
+                alert('A new verification code has been sent to your email.');
+                
+                // Reset resend link after 30 seconds
+                setTimeout(() => {
+                    resendLink.classList.remove('disabled');
+                    resendLink.textContent = 'Resend Code';
+                }, 30000);
+                
+                return false;
+            };
+            
+            // Change verification method
+            window.changeVerificationMethod = function() {
+                const methodHeader = document.querySelector('.method-header');
+                const methodIcon = document.querySelector('.method-icon');
+                const methodTitle = methodHeader.querySelector('div > div:first-child');
+                const methodDescription = methodHeader.querySelector('div > div:last-child');
+                
+                methodIcon.innerHTML = '<i class="fas fa-mobile-alt"></i>';
+                methodTitle.textContent = 'Phone Verification';
+                methodDescription.textContent = 'Code sent to (•••) •••-4567';
+                
+                alert('A verification code has been sent to your phone number.');
+                
+                return false;
+            };
+            
+            // Code input navigation
+            window.moveToNext = function(input, index) {
+                // Only allow numbers
+                input.value = input.value.replace(/[^0-9]/g, '');
+                
+                if (input.value.length === 1 && index < 6) {
+                    const nextInput = document.querySelectorAll('.code-input')[index];
+                    nextInput.focus();
+                }
+                
+                updateFullCode();
+            };
+            
+            window.moveToPrevious = function(input, event) {
+                if (event.key === 'Backspace' && input.value.length === 0 && input.previousElementSibling) {
+                    input.previousElementSibling.focus();
+                }
+                
+                updateFullCode();
+            };
+            
+            function updateFullCode() {
+                const codeInputs = document.querySelectorAll('.code-input');
+                let fullCode = '';
+                codeInputs.forEach(input => {
+                    fullCode += input.value;
+                });
+                document.getElementById('fullCode').value = fullCode;
+            }
+            
+            // Form submission
+            document.getElementById('verificationCodeForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const fullCode = document.getElementById('fullCode').value;
+                
+                if (fullCode.length !== 6) {
+                    alert('Please enter the complete 6-digit verification code.');
+                    return;
+                }
+                
+                // For demo purposes, accept any 6-digit code
+                if (fullCode.length === 6) {
+                    // Show success message
+                    document.getElementById('verificationForm').style.display = 'none';
+                    document.getElementById('verificationSuccess').style.display = 'block';
+                } else {
+                    alert('Invalid verification code. Please try again.');
+                }
+            });
+        });
+
+//------------------wishlist---------------------
+        // Wishlist Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize wishlist items count
+            const wishlistItems = document.querySelectorAll('.wishlist-item');
+            const wishlistCount = document.querySelector('.wishlist-count');
+            wishlistCount.textContent = `(${wishlistItems.length} items)`;
+            
+            // Remove from wishlist function
+            window.removeFromWishlist = function(itemId) {
+                const item = document.getElementById(itemId);
+                
+                // Animation
+                item.style.opacity = '0.5';
+                item.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    item.remove();
+                    
+                    // Update count
+                    const remainingItems = document.querySelectorAll('.wishlist-item').length;
+                    wishlistCount.textContent = `(${remainingItems} items)`;
+                    
+                    // If no items left, show empty state
+                    if (remainingItems === 0) {
+                        document.getElementById('wishlistWithItems').style.display = 'none';
+                        document.getElementById('emptyWishlist').style.display = 'block';
+                    }
+                }, 300);
+            };
+            
+            // Move to cart function
+            window.moveToCart = function(itemId) {
+                const item = document.getElementById(itemId);
+                const itemName = item.querySelector('.item-title a').textContent;
+                
+                // Animation
+                item.style.opacity = '0.5';
+                item.style.transform = 'translateX(20px)';
+                
+                setTimeout(() => {
+                    item.remove();
+                    
+                    // Update count
+                    const remainingItems = document.querySelectorAll('.wishlist-item').length;
+                    wishlistCount.textContent = `(${remainingItems} items)`;
+                    
+                    // Show success message
+                    alert(`"${itemName}" has been moved to your cart.`);
+                    
+                    // If no items left, show empty state
+                    if (remainingItems === 0) {
+                        document.getElementById('wishlistWithItems').style.display = 'none';
+                        document.getElementById('emptyWishlist').style.display = 'block';
+                    }
+                }, 300);
+            };
+            
+            // Add to cart from wishlist function
+            window.addToCartFromWishlist = function(itemId) {
+                const item = document.getElementById(itemId);
+                const button = item.querySelector('.add-to-cart-btn');
+                const itemName = item.querySelector('.item-title a').textContent;
+                
+                // Visual feedback
+                button.innerHTML = '<i class="fas fa-check"></i> Added';
+                button.classList.add('added');
+                button.style.backgroundColor = 'var(--accent)';
+                
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-cart-plus"></i> Add';
+                    button.classList.remove('added');
+                    button.style.backgroundColor = '';
+                }, 2000);
+                
+                // Show success message
+                alert(`"${itemName}" has been added to your cart.`);
+            };
+            
+            // Share wishlist function
+            window.shareWishlist = function() {
+                const wishlistUrl = window.location.href;
+                
+                // In a real application, you would generate a shareable link
+                alert('Wishlist sharing feature would generate a shareable link. In a real app, this would open a share dialog.');
+                
+                // For demo, show a message
+                console.log('Share wishlist:', wishlistUrl);
+            };
+            
+            // Add all to cart function
+            window.addAllToCart = function() {
+                const items = document.querySelectorAll('.wishlist-item');
+                
+                if (items.length === 0) {
+                    alert('Your wishlist is empty!');
+                    return;
+                }
+                
+                if (confirm(`Add all ${items.length} items to your cart?`)) {
+                    // Visual feedback for all items
+                    items.forEach(item => {
+                        const button = item.querySelector('.add-to-cart-btn');
+                        button.innerHTML = '<i class="fas fa-check"></i> Added';
+                        button.classList.add('added');
+                        button.style.backgroundColor = 'var(--accent)';
+                    });
+                    
+                    setTimeout(() => {
+                        items.forEach(item => {
+                            const button = item.querySelector('.add-to-cart-btn');
+                            button.innerHTML = '<i class="fas fa-cart-plus"></i> Add';
+                            button.classList.remove('added');
+                            button.style.backgroundColor = '';
+                        });
+                    }, 2000);
+                    
+                    alert(`All ${items.length} items have been added to your cart.`);
+                }
+            };
+            
+            // Update stock status colors
+            const stockElements = document.querySelectorAll('.item-stock span');
+            stockElements.forEach(element => {
+                if (element.classList.contains('in-stock')) {
+                    element.style.color = 'var(--accent)';
+                } else if (element.classList.contains('low-stock')) {
+                    element.style.color = 'var(--secondary)';
+                } else if (element.classList.contains('out-of-stock')) {
+                    element.style.color = '#dc3545';
+                }
+            });
+        });
+
+//-------------------Category----------------------
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Get ?cat= value from URL
+            const params = new URLSearchParams(window.location.search);
+            const selectedCategory = (params.get("cat") || "").toLowerCase();
+
+            const products = document.querySelectorAll(".product-card");
+
+            // If no category is selected — show all
+            if (!selectedCategory) {
+                products.forEach(p => p.style.display = "block");
+                return;
+            }
+
+            products.forEach(product => {
+                const categoryEl = product.querySelector(".product-category");
+
+                if (!categoryEl) return;
+
+                const categoryText = categoryEl.innerText.trim().toLowerCase();
+
+                // Show product only if category matches
+                if (categoryText.includes(selectedCategory)) {
+                product.style.display = "block";
+                } else {
+                product.style.display = "none";
+                }
+            });
+
+        });
+        // Simple cart functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add to cart buttons
+            const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+            const cartCount = document.querySelector('.cart-count');
+            
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    let currentCount = parseInt(cartCount.textContent);
+                    cartCount.textContent = currentCount + 1;
+                    
+                    // Visual feedback
+                    this.innerHTML = '<i class="fas fa-check"></i> Added';
+                    this.style.backgroundColor = '#28a745';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-cart-plus"></i> Add';
+                        this.style.backgroundColor = '';
+                    }, 1500);
+                });
+            });
+            
+            // Product action buttons
+            const productActions = document.querySelectorAll('.product-action');
+            productActions.forEach(button => {
+                button.addEventListener('click', function() {
+                    const icon = this.querySelector('i');
+                    
+                    // Toggle wishlist heart icon
+                    if (icon.classList.contains('fa-heart')) {
+                        if (icon.classList.contains('far')) {
+                            icon.classList.remove('far');
+                            icon.classList.add('fas');
+                            this.style.color = '#dc3545';
+                        } else {
+                            icon.classList.remove('fas');
+                            icon.classList.add('far');
+                            this.style.color = '';
+                        }
+                    }
+                });
+            });
+        });
+
+//---------------------------change-pass------------------------
+        // Change Password Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const newPasswordInput = document.getElementById('newPassword');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const passwordStrength = document.getElementById('passwordStrength');
+            const strengthFill = passwordStrength.querySelector('.strength-fill');
+            const strengthText = passwordStrength.querySelector('.strength-text');
+            const requirementsList = document.getElementById('requirementsList');
+            const passwordMatch = document.getElementById('passwordMatch');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // Check password strength
+            newPasswordInput.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+                
+                // Check password requirements
+                const hasMinLength = password.length >= 8;
+                const hasUppercase = /[A-Z]/.test(password);
+                const hasLowercase = /[a-z]/.test(password);
+                const hasNumber = /[0-9]/.test(password);
+                const hasSpecial = /[^A-Za-z0-9]/.test(password);
+                
+                // Update requirement indicators
+                updateRequirement('reqLength', hasMinLength);
+                updateRequirement('reqUppercase', hasUppercase);
+                updateRequirement('reqLowercase', hasLowercase);
+                updateRequirement('reqNumber', hasNumber);
+                updateRequirement('reqSpecial', hasSpecial);
+                
+                // Calculate strength
+                if (hasMinLength) strength += 20;
+                if (hasUppercase) strength += 20;
+                if (hasLowercase) strength += 20;
+                if (hasNumber) strength += 20;
+                if (hasSpecial) strength += 20;
+                
+                // Update strength meter
+                strengthFill.style.width = `${strength}%`;
+                
+                // Update strength text and color
+                let strengthLevel = 'None';
+                let strengthClass = '';
+                
+                if (strength < 33) {
+                    strengthLevel = 'Weak';
+                    strengthClass = 'strength-weak';
+                    strengthFill.style.backgroundColor = '#dc3545';
+                } else if (strength < 66) {
+                    strengthLevel = 'Medium';
+                    strengthClass = 'strength-medium';
+                    strengthFill.style.backgroundColor = '#ffc107';
+                } else if (strength >= 66) {
+                    strengthLevel = 'Strong';
+                    strengthClass = 'strength-strong';
+                    strengthFill.style.backgroundColor = '#28a745';
+                }
+                
+                passwordStrength.className = `password-strength ${strengthClass}`;
+                strengthText.textContent = `Password strength: ${strengthLevel}`;
+                
+                // Check password match
+                checkPasswordMatch();
+            });
+            
+            // Check password confirmation
+            confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+            
+            function checkPasswordMatch() {
+                const newPassword = newPasswordInput.value;
+                const confirmPassword = confirmPasswordInput.value;
+                
+                if (confirmPassword === '') {
+                    passwordMatch.textContent = '';
+                    passwordMatch.style.color = '';
+                    return;
+                }
+                
+                if (newPassword === confirmPassword) {
+                    passwordMatch.textContent = 'Passwords match';
+                    passwordMatch.style.color = '#28a745';
+                } else {
+                    passwordMatch.textContent = 'Passwords do not match';
+                    passwordMatch.style.color = '#dc3545';
+                }
+            }
+            
+            function updateRequirement(elementId, isValid) {
+                const element = document.getElementById(elementId);
+                const icon = element.querySelector('i');
+                
+                if (isValid) {
+                    element.classList.add('valid');
+                    icon.className = 'fas fa-check-circle';
+                    icon.style.color = 'var(--accent)';
+                } else {
+                    element.classList.remove('valid');
+                    icon.className = 'fas fa-circle';
+                    icon.style.color = 'var(--gray)';
+                    icon.style.fontSize = '0.5rem';
+                }
+            }
+            
+            // Form submission
+            document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                // Basic validation
+                if (currentPassword === '') {
+                    alert('Please enter your current password.');
+                    return;
+                }
+                
+                if (newPassword === '') {
+                    alert('Please enter a new password.');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    alert('New passwords do not match.');
+                    return;
+                }
+                
+                // Check password strength
+                const hasMinLength = newPassword.length >= 8;
+                const hasUppercase = /[A-Z]/.test(newPassword);
+                const hasLowercase = /[a-z]/.test(newPassword);
+                const hasNumber = /[0-9]/.test(newPassword);
+                const hasSpecial = /[^A-Za-z0-9]/.test(newPassword);
+                
+                if (!hasMinLength || !hasUppercase || !hasLowercase || !hasNumber || !hasSpecial) {
+                    alert('Please ensure your password meets all the requirements.');
+                    return;
+                }
+                
+                // For demo purposes, accept any password change
+                // In a real application, you would validate the current password and update it on the server
+                
+                // Show success message
+                document.getElementById('passwordFormContainer').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'block';
+                
+                // In a real application, you would submit the form data to a server here
+                console.log('Password change requested:', {
+                    currentPassword: currentPassword,
+                    newPassword: newPassword
+                });
+            });
+        });
+
+        // Checkout Page Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Shipping method selection
+            window.selectShipping = function(method) {
+                const shippingMethods = document.querySelectorAll('.payment-method');
+                shippingMethods.forEach(m => {
+                    m.classList.remove('selected');
+                    const radio = m.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = false;
+                });
+                
+                event.currentTarget.classList.add('selected');
+                const radio = event.currentTarget.querySelector('input[type="radio"]');
+                radio.checked = true;
+                
+              
+              
+            };
+            
+            // Payment method selection
+            window.selectPayment = function(method) {
+                const paymentMethods = document.querySelectorAll('.payment-method-btn');
+                paymentMethods.forEach(m => {
+                    m.classList.remove('selected');
+                });
+                
+                event.currentTarget.classList.add('selected');
+                
+                // Update hidden input
+                const hiddenInputs = document.querySelectorAll('input[name="paymentMethod"]');
+                hiddenInputs.forEach(input => {
+                    if (input.closest('.payment-method-btn').classList.contains('selected')) {
+                        input.value = method;
+                    }
+                });
+            };
+            
+            // Form submission
+            document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validate form
+                const requiredFields = this.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.style.borderColor = '#dc3545';
+                    } else {
+                        field.style.borderColor = '';
+                    }
+                });
+                
+                if (isValid) {
+                    // Store shipping info in localStorage for payment page
+                    const shippingInfo = {
+                        firstName: document.getElementById('firstName').value,
+                        lastName: document.getElementById('lastName').value,
+                        email: document.getElementById('email').value,
+                        phone: document.getElementById('phone').value,
+                        address: document.getElementById('address').value,
+                        city: document.getElementById('city').value,
+                        state: document.getElementById('state').value,
+                        zipCode: document.getElementById('zipCode').value,
+                        country: document.getElementById('country').value,
+                        shippingMethod: document.querySelector('input[name="shipping"]:checked').value,
+                        paymentMethod: document.querySelector('.payment-method-btn.selected input[name="paymentMethod"]').value
+                    };
+                    
+                    localStorage.setItem('shippingInfo', JSON.stringify(shippingInfo));
+                    
+                    // Redirect based on payment method
+                    const paymentMethod = shippingInfo.paymentMethod;
+                    if (paymentMethod === 'online') {
+                        window.location.href = 'payment.html';
+                    } else if (paymentMethod === 'cod') {
+                        window.location.href = 'confirmation.html';
+                    }
+                } else {
+                    alert('Please fill in all required fields.');
+                }
+            });
+        });
+
+    </script>  -->
+  </body>
+</html>

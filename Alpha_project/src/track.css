@@ -1,0 +1,132 @@
+        /* Track Order Page Only */
+        .track-container{
+            max-width:1100px;
+            margin:40px auto;
+            background:#fff;
+            padding:30px;
+            border-radius:8px;
+        }
+
+        .track-box{
+            display:flex;
+            gap:10px;
+            margin-bottom:30px;
+        }
+
+        .track-box input{
+            flex:1;
+            padding:12px;
+            border:1px solid #ddd;
+            border-radius:4px;
+        }
+
+        .track-box button{
+            background:var(--primary);
+            color:#fff;
+            border:none;
+            padding:12px 25px;
+            border-radius:4px;
+            cursor:pointer;
+        }
+
+        .order-info{
+            background:#f9f9f9;
+            padding:20px;
+            border-radius:6px;
+            margin-bottom:30px;
+        }
+
+        .order-products{
+            margin-bottom:40px;
+        }
+
+        .order-product{
+            display:flex;
+            align-items:center;
+            gap:20px;
+            border-bottom:1px solid #eee;
+            padding:15px 0;
+        }
+
+        .order-product img{
+            width:90px;
+            border-radius:6px;
+        }
+
+        .order-product h4{
+            margin-bottom:5px;
+        }
+
+        .order-product p{
+            font-size:14px;
+            color:#555;
+        }
+
+        .price{
+            margin-left:auto;
+            font-weight:600;
+        }
+
+        .tracking{
+            display:flex;
+            justify-content:space-between;
+            position:relative;
+            margin-top:30px;
+        }
+
+        .tracking::before{
+            content:'';
+            position:absolute;
+            top:22px;
+            width:100%;
+            height:4px;
+            background:#ddd;
+        }
+
+        .step{
+            text-align:center;
+            width:25%;
+            position:relative;
+            z-index:1;
+        }
+
+        .step span{
+            display:inline-flex;
+            width:45px;
+            height:45px;
+            border-radius:50%;
+            background:#ddd;
+            color:#fff;
+            align-items:center;
+            justify-content:center;
+            font-weight:600;
+        }
+
+        .step.active span{
+            background:var(--primary);
+        }
+
+        .step p{
+            margin-top:8px;
+            font-size:14px;
+        }
+
+        @media(max-width:768px){
+            .order-product{
+                flex-direction:column;
+                align-items:flex-start;
+            }
+            .price{
+                margin-left:0;
+            }
+            .tracking{
+                flex-direction:column;
+            }
+            .tracking::before{
+                display:none;
+            }
+            .step{
+                width:100%;
+                margin-bottom:20px;
+            }
+        }
